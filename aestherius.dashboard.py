@@ -1,0 +1,404 @@
+import streamlit as st
+import streamlit.components.v1 as components
+
+st.set_page_config(
+    page_title="Aetherius Aerospace | Orbital Intelligence Hub",
+    page_icon="🛰️",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+# Hide all default Streamlit chrome, headers, padding, and scrollbars
+st.markdown(
+    """
+<style>
+    #MainMenu, header, footer, [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {
+        display: none !important;
+    }
+    .stApp {
+        background-color: #050811 !important;
+        overflow: hidden !important;
+    }
+    .block-container {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+    iframe {
+        display: block;
+        border: none;
+        width: 100vw;
+        height: 100vh;
+    }
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
+dashboard_html = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://tailwindcss.com"></script>
+<script src="https://jsdelivr.net"></script>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+    :root {
+        --bg-dark: #050811;
+        --panel-bg: rgba(11, 17, 32, 0.78);
+        --border-glow: rgba(0, 240, 255, 0.22);
+        --cyan: #00f0ff;
+        --purple: #b537f2;
+        --pink: #ff2a6d;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background-color: var(--bg-dark);
+        background-image: 
+            radial-gradient(circle at 15% 20%, rgba(0, 240, 255, 0.06) 0%, transparent 40%),
+            radial-gradient(circle at 85% 80%, rgba(181, 55, 242, 0.07) 0%, transparent 40%),
+            linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+        background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+        color: #e2e8f0;
+        font-family: 'Rajdhani', sans-serif;
+        height: 100vh;
+        overflow: hidden;
+        user-select: none;
+    }
+    .font-orbitron { font-family: 'Orbitron', sans-serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    
+    .glass-panel {
+        background: var(--panel-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--border-glow);
+        box-shadow: 0 0 25px rgba(0, 0, 0, 0.6), inset 0 0 15px rgba(0, 240, 255, 0.03);
+        border-radius: 12px;
+        position: relative;
+    }
+    .glass-panel::before {
+        content: '';
+        position: absolute;
+        top: -1px; left: 20px; right: 20px; height: 1px;
+        background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+        opacity: 0.6;
+    }
+    .nav-item {
+        transition: all 0.2s ease;
+        border-left: 3px solid transparent;
+    }
+    .nav-item:hover, .nav-item.active {
+        background: linear-gradient(90deg, rgba(0, 240, 255, 0.14), transparent);
+        border-left: 3px solid var(--cyan);
+        color: #fff;
+        text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+    }
+    .cyan-glow { text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
+    .purple-glow { text-shadow: 0 0 10px rgba(181, 55, 242, 0.5); }
+    
+    @keyframes pulse-ring {
+        0% { transform: scale(0.8); opacity: 0.9; }
+        100% { transform: scale(2.4); opacity: 0; }
+    }
+    .ping-dot::after {
+        content: '';
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 1px solid var(--cyan);
+        animation: pulse-ring 2s infinite ease-out;
+    }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.3); border-radius: 4px; }
+</style>
+</head>
+<body class="flex h-screen w-screen p-3 gap-3">
+
+    <!-- SIDEBAR -->
+    <aside class="glass-panel w-60 flex flex-col justify-between p-4 shrink-0">
+        <div>
+            <div class="flex items-center gap-3 pb-4 border-b border-slate-800/80">
+                <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-400/50 flex items-center justify-center shadow-[0_0_15px_rgba(0,240,255,0.25)]">
+                    <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </div>
+                <div>
+                    <div class="font-orbitron font-bold text-sm tracking-wider text-white">AETHERIUS</div>
+                    <div class="text-[10px] tracking-[0.2em] text-cyan-400 font-semibold">ORBITAL INTEL HUB</div>
+                </div>
+            </div>
+
+            <div class="mt-5">
+                <div class="text-[10px] font-mono-tech text-slate-500 tracking-widest mb-2 px-2">COMMAND MODULES</div>
+                <nav class="space-y-1 text-sm font-semibold tracking-wide text-slate-400">
+                    <button onclick="setModule(this, 'COMMAND OVERVIEW')" class="nav-item active w-full text-left px-3 py-2.5 rounded-r-lg flex items-center gap-2.5">
+                        <span class="text-cyan-400">◈</span> Command Overview
+                    </button>
+                    <button onclick="setModule(this, 'PROPULSION MATRIX')" class="nav-item w-full text-left px-3 py-2.5 rounded-r-lg flex items-center gap-2.5">
+                        <span class="text-purple-400">⚡</span> Propulsion Matrix
+                    </button>
+                    <button onclick="setModule(this, 'ORBITAL DYNAMICS')" class="nav-item w-full text-left px-3 py-2.5 rounded-r-lg flex items-center gap-2.5">
+                        <span class="text-cyan-400">🌐</span> Orbital Dynamics
+                    </button>
+                    <button onclick="setModule(this, 'DEEP SPACE RELAY')" class="nav-item w-full text-left px-3 py-2.5 rounded-r-lg flex items-center gap-2.5">
+                        <span class="text-purple-400">📡</span> Deep Space Relay
+                    </button>
+                </nav>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-800/80">
+                <div class="text-[10px] font-mono-tech text-slate-500 tracking-widest mb-2 px-2">ACTIVE SATELLITE</div>
+                <select id="satSelect" onchange="switchSatellite()" class="w-full bg-slate-900/90 border border-cyan-500/30 rounded-lg px-2.5 py-2 text-xs font-mono-tech text-cyan-300 focus:outline-none focus:border-cyan-400">
+                    <option value="AETH-01">AETH-01 // LEO VANGUARD</option>
+                    <option value="AETH-04">AETH-04 // GEO RELAY</option>
+                    <option value="AETH-09">AETH-09 // POLAR RECON</option>
+                </select>
+
+                <div class="mt-4 px-1">
+                    <div class="flex justify-between text-[11px] font-mono-tech text-slate-400 mb-1">
+                        <span>SIMULATION RATE</span>
+                        <span id="rateLabel" class="text-cyan-400">1.0x</span>
+                    </div>
+                    <input id="simSpeed" type="range" min="0" max="2" step="1" value="1" oninput="updateSpeed()" class="w-full accent-cyan-400 cursor-pointer">
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800/90 rounded-lg p-3 text-[11px] font-mono-tech space-y-1.5">
+            <div class="flex justify-between"><span class="text-slate-500">UPLINK:</span><span class="text-emerald-400">● 99.98%</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">CIPHER:</span><span class="text-cyan-400">AES-256-GCM</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">UTC:</span><span id="utcClock" class="text-slate-300">--:--:--</span></div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col gap-3 min-w-0">
+        
+        <!-- TOP BAR & KPI STRIP -->
+        <header class="glass-panel px-5 py-3 flex items-center justify-between shrink-0">
+            <div>
+                <div class="flex items-center gap-3">
+                    <h1 class="font-orbitron text-lg font-bold tracking-wider text-white cyan-glow">ORBITAL INTELLIGENCE HUB</h1>
+                    <span id="moduleTag" class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-purple-500/20 border border-purple-400/40 text-purple-300">COMMAND OVERVIEW</span>
+                </div>
+                <p class="text-xs text-slate-400 font-mono-tech mt-0.5">TELEMETRY STREAM: <span id="activeSatLabel" class="text-cyan-400">AETH-01 // LEO VANGUARD</span></p>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="text-right hidden md:block">
+                    <div class="text-[10px] font-mono-tech text-slate-500">ORBITAL ALTITUDE</div>
+                    <div id="kpiAlt" class="font-mono-tech text-base font-bold text-cyan-400">542.84 km</div>
+                </div>
+                <div class="h-7 w-px bg-slate-800"></div>
+                <div class="text-right hidden md:block">
+                    <div class="text-[10px] font-mono-tech text-slate-500">VELOCITY</div>
+                    <div id="kpiVel" class="font-mono-tech text-base font-bold text-white">7.592 km/s</div>
+                </div>
+                <div class="h-7 w-px bg-slate-800"></div>
+                <div class="text-right">
+                    <div class="text-[10px] font-mono-tech text-slate-500">ION THRUST</div>
+                    <div id="kpiThrust" class="font-mono-tech text-base font-bold text-purple-400">424.6 kN</div>
+                </div>
+LIVE
+
+
+🌐 ORBITAL TRAJECTORY VECTOR
+INC: 51.6°
+
+
+
+
+
+APOGEE548.2 km
+PERIGEE537.5 km
+PERIOD95.4 min
+⚡ PROPULSION & THERMAL TELEMETRY
+
+● Thrust (kN)
+● Core Flux (K)
+
+
+
+
+
+🚀 MISSION PIPELINE
+
+
+Project Helios (Solar Sail)88%
+
+
+
+Valkyrie Heavy Lift64%
+
+
+
+Lunar Relay Constellation42%
+
+
+
+Cryo-Plasma Thruster19%
+
+
+📡 GLOBAL RELAY NODES
+5/5 ONLINE
+
+GOLDSTONE
+SVALBARD
+KOUROU
+KL-RELAY
+CANBERRA
+
+⚠️ TELEMETRY ALERTS
+
+
+[CRIT-04] GYRO HARMONIC
+Reaction Wheel #2 +1.4σ drift. Auto-dampening active.
+
+
+[WARN-12] SOLAR FLUX KP-5
+Geomagnetic wave window in 02h 14m.
+
+
+[SYNC-89] KA-BAND LOCK
+Packet integrity verified via Kuala Lumpur Relay.
+
+
+
+// UTC Clock
+setInterval(() => {
+document.getElementById('utcClock').textContent = new Date().toISOString().substring(11, 19);
+}, 1000);
+// Navigation & Controls
+function setModule(btn, name) {
+document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+btn.classList.add('active');
+document.getElementById('moduleTag').textContent = name;
+}
+function switchSatellite() {
+const sel = document.getElementById('satSelect');
+document.getElementById('activeSatLabel').textContent = sel.options[sel.selectedIndex].text;
+}
+let intervalMs = 1200;
+function updateSpeed() {
+const val = document.getElementById('simSpeed').value;
+const labels = ['PAUSED', '1.0x', '2.5x'];
+document.getElementById('rateLabel').textContent = labels[val];
+intervalMs = val === '0' ? 0 : (val === '1' ? 1200 : 450);
+}
+// 3D Wireframe Globe Canvas
+const globeCanvas = document.getElementById('globeCanvas');
+const gCtx = globeCanvas.getContext('2d');
+globeCanvas.width = 230;
+globeCanvas.height = 230;
+let rot = 0;
+function drawGlobe() {
+const w = globeCanvas.width, h = globeCanvas.height;
+const cx = w / 2, cy = h / 2, r = 82;
+gCtx.clearRect(0, 0, w, h);
+// Outer glow
+const grad = gCtx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 1.25);
+grad.addColorStop(0, 'rgba(0, 240, 255, 0.12)');
+grad.addColorStop(1, 'transparent');
+gCtx.fillStyle = grad;
+gCtx.beginPath(); gCtx.arc(cx, cy, r * 1.25, 0, Math.PI * 2); gCtx.fill();
+// Sphere outline
+gCtx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+gCtx.lineWidth = 1.5;
+gCtx.beginPath(); gCtx.arc(cx, cy, r, 0, Math.PI * 2); gCtx.stroke();
+// Longitude rings
+for (let i = 0; i < 6; i++) {
+const angle = rot + (i * Math.PI) / 6;
+const rx = Math.abs(Math.cos(angle)) * r;
+gCtx.strokeStyle = 'rgba(0, 240, 255, 0.16)';
+gCtx.lineWidth = 1;
+gCtx.beginPath(); gCtx.ellipse(cx, cy, rx, r, 0, 0, Math.PI * 2); gCtx.stroke();
+}
+// Latitude rings
+[-0.5, 0, 0.5].forEach(lat => {
+const y = cy + lat * r;
+const rw = Math.sqrt(1 - lat * lat) * r;
+gCtx.beginPath(); gCtx.ellipse(cx, y, rw, rw * 0.25, 0, 0, Math.PI * 2); gCtx.stroke();
+});
+// Orbital Ring & Satellite Marker
+gCtx.save();
+gCtx.translate(cx, cy);
+gCtx.rotate(-0.42);
+gCtx.strokeStyle = '#b537f2';
+gCtx.lineWidth = 1.8;
+gCtx.beginPath(); gCtx.ellipse(0, 0, r * 1.25, r * 0.36, 0, 0, Math.PI * 2); gCtx.stroke();
+const satX = Math.cos(rot * 2) * (r * 1.25);
+const satY = Math.sin(rot * 2) * (r * 0.36);
+gCtx.fillStyle = '#00f0ff';
+gCtx.shadowColor = '#00f0ff';
+gCtx.shadowBlur = 10;
+gCtx.beginPath(); gCtx.arc(satX, satY, 4.5, 0, Math.PI * 2); gCtx.fill();
+gCtx.restore();
+if (intervalMs > 0) rot += 0.012;
+requestAnimationFrame(drawGlobe);
+}
+drawGlobe();
+// Propulsion Chart.js
+const ctx = document.getElementById('propulsionChart').getContext('2d');
+const labels = Array.from({length: 18}, (_, i) => T-${17-i}m);
+const thrustData = [418, 421, 420, 423, 425, 422, 424, 427, 426, 429, 428, 425, 426, 428, 430, 427, 425, 424.6];
+const fluxData =;
+const chart = new Chart(ctx, {
+type: 'line',
+data: {
+labels: labels,
+datasets: [
+{
+label: 'Thrust (kN)',
+data: thrustData,
+borderColor: '#00f0ff',
+backgroundColor: 'rgba(0, 240, 255, 0.12)',
+borderWidth: 2.5,
+tension: 0.4,
+fill: true,
+pointRadius: 2
+},
+{
+label: 'Core Flux (K)',
+data: fluxData,
+borderColor: '#b537f2',
+borderWidth: 2,
+borderDash:,
+tension: 0.4,
+pointRadius: 0
+}
+]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+plugins: { legend: { display: false } },
+scales: {
+x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 10 } } },
+y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 10 } }, min: 350, max: 450 }
+}
+}
+});
+// Live Telemetry Ticker
+setInterval(() => {
+if (intervalMs === 0) return;
+const newThrust = +(424 + (Math.random() - 0.48) * 6).toFixed(1);
+const newFlux = +(394 + (Math.random() - 0.48) * 8).toFixed(1);
+const newAlt = +(542.8 + (Math.random() - 0.5) * 0.3).toFixed(2);
+const newVel = +(7.592 + (Math.random() - 0.5) * 0.006).toFixed(3);
+document.getElementById('kpiThrust').textContent = ${newThrust} kN;
+document.getElementById('kpiAlt').textContent = ${newAlt} km;
+document.getElementById('kpiVel').textContent = ${newVel} km/s;
+chart.data.datasets[0].data.shift();
+chart.data.datasets[0].data.push(newThrust);
+chart.data.datasets[1].data.shift();
+chart.data.datasets[1].data.push(newFlux);
+chart.update('none');
+}, 1400);
+
+
+
+"""
+components.html(dashboard_html, height=900, scrolling=False)
