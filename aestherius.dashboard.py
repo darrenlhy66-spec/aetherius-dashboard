@@ -8,7 +8,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# Hide all default Streamlit chrome, headers, padding, and scrollbars
 st.markdown(
     """
 <style>
@@ -17,7 +16,6 @@ st.markdown(
     }
     .stApp {
         background-color: #050811 !important;
-        overflow: hidden !important;
     }
     .block-container {
         padding: 0 !important;
@@ -39,15 +37,15 @@ dashboard_html = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
     :root {
         --bg-dark: #050811;
-        --panel-bg: rgba(11, 17, 32, 0.78);
-        --border-glow: rgba(0, 240, 255, 0.22);
+        --panel-bg: rgba(11, 17, 32, 0.85);
+        --border-glow: rgba(0, 240, 255, 0.25);
         --cyan: #00f0ff;
         --purple: #b537f2;
         --pink: #ff2a6d;
@@ -57,16 +55,16 @@ dashboard_html = """<!DOCTYPE html>
         margin: 0;
         background-color: var(--bg-dark);
         background-image:
-            radial-gradient(circle at 15% 20%, rgba(0, 240, 255, 0.06) 0%, transparent 40%),
-            radial-gradient(circle at 85% 80%, rgba(181, 55, 242, 0.07) 0%, transparent 40%),
+            radial-gradient(circle at 15% 20%, rgba(0, 240, 255, 0.07) 0%, transparent 45%),
+            radial-gradient(circle at 85% 80%, rgba(181, 55, 242, 0.08) 0%, transparent 45%),
             linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
             linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
-        background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+        background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
         color: #e2e8f0;
         font-family: 'Rajdhani', sans-serif;
-        height: 100vh;
-        overflow: hidden;
-        user-select: none;
+        min-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: auto;
     }
     .font-orbitron { font-family: 'Orbitron', sans-serif; }
     .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
@@ -91,13 +89,12 @@ dashboard_html = """<!DOCTYPE html>
         border-left: 3px solid transparent;
     }
     .nav-item:hover, .nav-item.active {
-        background: linear-gradient(90deg, rgba(0, 240, 255, 0.14), transparent);
+        background: linear-gradient(90deg, rgba(0, 240, 255, 0.16), transparent);
         border-left: 3px solid var(--cyan);
         color: #fff;
         text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
     }
     .cyan-glow { text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
-    .purple-glow { text-shadow: 0 0 10px rgba(181, 55, 242, 0.5); }
 
     @keyframes pulse-ring {
         0% { transform: scale(0.8); opacity: 0.9; }
@@ -112,23 +109,27 @@ dashboard_html = """<!DOCTYPE html>
         border: 1px solid var(--cyan);
         animation: pulse-ring 2s infinite ease-out;
     }
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.3); border-radius: 4px; }
 </style>
 </head>
-<body class="flex h-screen w-screen p-3 gap-3">
+<body class="flex flex-col lg:flex-row min-h-screen w-full p-2.5 lg:p-3 gap-3">
 
-    <!-- SIDEBAR -->
-    <aside class="glass-panel w-60 flex flex-col justify-between p-4 shrink-0">
+    <!-- MOBILE BACKDROP -->
+    <div id="mobileBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/75 z-30 hidden lg:hidden backdrop-blur-sm"></div>
+
+    <!-- SIDEBAR (Slide-over drawer on mobile, fixed column on desktop) -->
+    <aside id="sidebarDrawer" class="glass-panel fixed lg:static inset-y-2.5 left-2.5 z-40 w-64 lg:w-60 flex flex-col justify-between p-4 shrink-0 transform -translate-x-[115%] lg:translate-x-0 transition-transform duration-300 ease-out">
         <div>
-            <div class="flex items-center gap-3 pb-4 border-b border-slate-800/80">
-                <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-400/50 flex items-center justify-center shadow-[0_0_15px_rgba(0,240,255,0.25)]">
-                    <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800/80">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-400/50 flex items-center justify-center shadow-[0_0_15px_rgba(0,240,255,0.25)]">
+                        <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    </div>
+                    <div>
+                        <div class="font-orbitron font-bold text-sm tracking-wider text-white">AETHERIUS</div>
+                        <div class="text-[10px] tracking-[0.2em] text-cyan-400 font-semibold">ORBITAL INTEL HUB</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="font-orbitron font-bold text-sm tracking-wider text-white">AETHERIUS</div>
-                    <div class="text-[10px] tracking-[0.2em] text-cyan-400 font-semibold">ORBITAL INTEL HUB</div>
-                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1 text-lg">✕</button>
             </div>
 
             <div class="mt-5">
@@ -151,7 +152,7 @@ dashboard_html = """<!DOCTYPE html>
 
             <div class="mt-6 pt-4 border-t border-slate-800/80">
                 <div class="text-[10px] font-mono-tech text-slate-500 tracking-widest mb-2 px-2">ACTIVE SATELLITE</div>
-                <select id="satSelect" onchange="switchSatellite()" class="w-full bg-slate-900/90 border border-cyan-500/30 rounded-lg px-2.5 py-2 text-xs font-mono-tech text-cyan-300 focus:outline-none focus:border-cyan-400">
+                <select id="satSelect" onchange="switchSatellite()" class="w-full bg-slate-900/95 border border-cyan-500/30 rounded-lg px-2.5 py-2 text-xs font-mono-tech text-cyan-300 focus:outline-none focus:border-cyan-400">
                     <option value="AETH-01">AETH-01 // LEO VANGUARD</option>
                     <option value="AETH-04">AETH-04 // GEO RELAY</option>
                     <option value="AETH-09">AETH-09 // POLAR RECON</option>
@@ -167,7 +168,7 @@ dashboard_html = """<!DOCTYPE html>
             </div>
         </div>
 
-        <div class="bg-slate-950/70 border border-slate-800/90 rounded-lg p-3 text-[11px] font-mono-tech space-y-1.5">
+        <div class="bg-slate-950/80 border border-slate-800/90 rounded-lg p-3 text-[11px] font-mono-tech space-y-1.5 mt-4">
             <div class="flex justify-between"><span class="text-slate-500">UPLINK:</span><span class="text-emerald-400">● 99.98%</span></div>
             <div class="flex justify-between"><span class="text-slate-500">CIPHER:</span><span class="text-cyan-400">AES-256-GCM</span></div>
             <div class="flex justify-between"><span class="text-slate-500">UTC:</span><span id="utcClock" class="text-slate-300">--:--:--</span></div>
@@ -175,34 +176,45 @@ dashboard_html = """<!DOCTYPE html>
     </aside>
 
     <!-- MAIN CONTENT -->
-    <main class="flex-1 flex flex-col gap-3 min-w-0">
+    <main class="flex-1 flex flex-col gap-3 min-w-0 pb-6 lg:pb-0">
 
         <!-- TOP BAR & KPI STRIP -->
-        <header class="glass-panel px-5 py-3 flex items-center justify-between shrink-0">
-            <div>
-                <div class="flex items-center gap-3">
-                    <h1 class="font-orbitron text-lg font-bold tracking-wider text-white cyan-glow">ORBITAL INTELLIGENCE HUB</h1>
-                    <span id="moduleTag" class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-purple-500/20 border border-purple-400/40 text-purple-300">COMMAND OVERVIEW</span>
+        <header class="glass-panel px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+            <div class="flex items-start sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <button onclick="toggleSidebar()" class="lg:hidden bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 px-2.5 py-1.5 rounded-lg font-mono-tech text-xs font-bold shrink-0">
+                        ☰ MENU
+                    </button>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="font-orbitron text-sm sm:text-lg font-bold tracking-wider text-white cyan-glow">ORBITAL INTELLIGENCE HUB</h1>
+                            <span id="moduleTag" class="text-[9px] sm:text-[10px] font-mono-tech px-2 py-0.5 rounded bg-purple-500/20 border border-purple-400/40 text-purple-300">COMMAND OVERVIEW</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 font-mono-tech mt-0.5">STREAM: <span id="activeSatLabel" class="text-cyan-400">AETH-01 // LEO VANGUARD</span></p>
+                    </div>
                 </div>
-                <p class="text-xs text-slate-400 font-mono-tech mt-0.5">TELEMETRY STREAM: <span id="activeSatLabel" class="text-cyan-400">AETH-01 // LEO VANGUARD</span></p>
+                <div class="flex sm:hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/40 text-cyan-300 text-[10px] font-mono-tech shrink-0">
+                    <span class="ping-dot w-2 h-2 rounded-full bg-cyan-400 inline-block"></span>
+                    LIVE
+                </div>
             </div>
 
-            <div class="flex items-center gap-4">
-                <div class="text-right hidden md:block">
-                    <div class="text-[10px] font-mono-tech text-slate-500">ORBITAL ALTITUDE</div>
-                    <div id="kpiAlt" class="font-mono-tech text-base font-bold text-cyan-400">542.84 km</div>
+            <div class="flex items-center justify-between sm:justify-end gap-3 sm:gap-4">
+                <div class="text-left sm:text-right">
+                    <div class="text-[9px] sm:text-[10px] font-mono-tech text-slate-500">ALTITUDE</div>
+                    <div id="kpiAlt" class="font-mono-tech text-xs sm:text-base font-bold text-cyan-400">542.84 km</div>
                 </div>
-                <div class="h-7 w-px bg-slate-800"></div>
-                <div class="text-right hidden md:block">
-                    <div class="text-[10px] font-mono-tech text-slate-500">VELOCITY</div>
-                    <div id="kpiVel" class="font-mono-tech text-base font-bold text-white">7.592 km/s</div>
+                <div class="h-6 w-px bg-slate-800"></div>
+                <div class="text-left sm:text-right">
+                    <div class="text-[9px] sm:text-[10px] font-mono-tech text-slate-500">VELOCITY</div>
+                    <div id="kpiVel" class="font-mono-tech text-xs sm:text-base font-bold text-white">7.592 km/s</div>
                 </div>
-                <div class="h-7 w-px bg-slate-800"></div>
-                <div class="text-right">
-                    <div class="text-[10px] font-mono-tech text-slate-500">ION THRUST</div>
-                    <div id="kpiThrust" class="font-mono-tech text-base font-bold text-purple-400">424.6 kN</div>
+                <div class="h-6 w-px bg-slate-800"></div>
+                <div class="text-left sm:text-right">
+                    <div class="text-[9px] sm:text-[10px] font-mono-tech text-slate-500">THRUST</div>
+                    <div id="kpiThrust" class="font-mono-tech text-xs sm:text-base font-bold text-purple-400">424.6 kN</div>
                 </div>
-                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/40 text-emerald-300 text-xs font-mono-tech">
+                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/40 text-emerald-300 text-xs font-mono-tech">
                     <span class="ping-dot w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
                     LIVE
                 </div>
@@ -210,15 +222,15 @@ dashboard_html = """<!DOCTYPE html>
         </header>
 
         <!-- GRID BODY -->
-        <section class="flex-1 grid grid-cols-12 gap-3 min-h-0">
+        <section class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-0">
 
             <!-- ORBITAL GLOBE -->
-            <div class="glass-panel col-span-5 p-4 flex flex-col justify-between min-h-0">
+            <div class="glass-panel lg:col-span-5 p-4 flex flex-col justify-between min-h-[280px]">
                 <div class="flex items-center justify-between">
                     <h2 class="font-orbitron text-xs font-bold tracking-wider text-cyan-300">🌐 ORBITAL TRAJECTORY VECTOR</h2>
                     <span class="text-[11px] font-mono-tech text-slate-400">INC: 51.6°</span>
                 </div>
-                <div class="flex-1 flex items-center justify-center min-h-0">
+                <div class="flex-1 flex items-center justify-center">
                     <canvas id="globeCanvas"></canvas>
                 </div>
                 <div class="grid grid-cols-3 gap-2 text-center font-mono-tech text-xs pt-2 border-t border-slate-800/80">
@@ -229,7 +241,7 @@ dashboard_html = """<!DOCTYPE html>
             </div>
 
             <!-- PROPULSION CHART -->
-            <div class="glass-panel col-span-7 p-4 flex flex-col min-h-0">
+            <div class="glass-panel lg:col-span-7 p-4 flex flex-col min-h-[280px]">
                 <div class="flex items-center justify-between mb-2">
                     <h2 class="font-orbitron text-xs font-bold tracking-wider text-purple-300">⚡ PROPULSION &amp; THERMAL TELEMETRY</h2>
                     <div class="flex items-center gap-4 text-[11px] font-mono-tech">
@@ -237,13 +249,13 @@ dashboard_html = """<!DOCTYPE html>
                         <span class="text-purple-300">● Core Flux (K)</span>
                     </div>
                 </div>
-                <div class="flex-1 min-h-0">
+                <div class="flex-1 min-h-[200px]">
                     <canvas id="propulsionChart"></canvas>
                 </div>
             </div>
 
             <!-- MISSION PIPELINE -->
-            <div class="glass-panel col-span-5 p-4 flex flex-col justify-center gap-3">
+            <div class="glass-panel lg:col-span-5 p-4 flex flex-col justify-center gap-3">
                 <h2 class="font-orbitron text-xs font-bold tracking-wider text-white">🚀 MISSION PIPELINE</h2>
                 <div class="space-y-2.5 text-xs font-mono-tech">
                     <div>
@@ -266,9 +278,9 @@ dashboard_html = """<!DOCTYPE html>
             </div>
 
             <!-- RELAY NODES -->
-            <div class="glass-panel col-span-3 p-4 flex flex-col justify-between">
+            <div class="glass-panel lg:col-span-3 p-4 flex flex-col justify-between gap-2">
                 <div class="flex items-center justify-between">
-                    <h2 class="font-orbitron text-xs font-bold tracking-wider text-cyan-300">📡 RELAY NODES</h2>
+                    <h2 class="font-orbitron text-xs font-bold tracking-wider text-cyan-300">📡 GLOBAL RELAY NODES</h2>
                     <span class="text-[10px] font-mono-tech text-emerald-400">5/5 ONLINE</span>
                 </div>
                 <ul class="space-y-2 text-xs font-mono-tech">
@@ -281,7 +293,7 @@ dashboard_html = """<!DOCTYPE html>
             </div>
 
             <!-- ALERTS -->
-            <div class="glass-panel col-span-4 p-4 flex flex-col justify-between overflow-y-auto">
+            <div class="glass-panel lg:col-span-4 p-4 flex flex-col justify-between overflow-y-auto">
                 <h2 class="font-orbitron text-xs font-bold tracking-wider text-amber-300 mb-2">⚠️ TELEMETRY ALERTS</h2>
                 <div class="space-y-2 text-xs font-mono-tech">
                     <div class="p-2 rounded bg-rose-500/10 border border-rose-500/30">
@@ -303,6 +315,20 @@ dashboard_html = """<!DOCTYPE html>
     </main>
 
 <script>
+// Mobile Drawer Toggle
+function toggleSidebar() {
+    const drawer = document.getElementById('sidebarDrawer');
+    const backdrop = document.getElementById('mobileBackdrop');
+    const isClosed = drawer.classList.contains('-translate-x-[115%]');
+    if (isClosed) {
+        drawer.classList.remove('-translate-x-[115%]');
+        backdrop.classList.remove('hidden');
+    } else {
+        drawer.classList.add('-translate-x-[115%]');
+        backdrop.classList.add('hidden');
+    }
+}
+
 // UTC Clock
 function updateClock() {
     document.getElementById('utcClock').textContent = new Date().toISOString().substring(11, 19);
@@ -315,6 +341,7 @@ function setModule(btn, name) {
     document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('moduleTag').textContent = name;
+    if (window.innerWidth < 1024) toggleSidebar();
 }
 function switchSatellite() {
     const sel = document.getElementById('satSelect');
@@ -331,12 +358,12 @@ function updateSpeed() {
 // 3D Wireframe Globe Canvas
 const globeCanvas = document.getElementById('globeCanvas');
 const gCtx = globeCanvas.getContext('2d');
-globeCanvas.width = 230;
-globeCanvas.height = 230;
+globeCanvas.width = 210;
+globeCanvas.height = 210;
 let rot = 0;
 function drawGlobe() {
     const w = globeCanvas.width, h = globeCanvas.height;
-    const cx = w / 2, cy = h / 2, r = 82;
+    const cx = w / 2, cy = h / 2, r = 74;
     gCtx.clearRect(0, 0, w, h);
 
     const grad = gCtx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 1.25);
@@ -384,8 +411,8 @@ drawGlobe();
 // Propulsion Chart.js
 const ctx = document.getElementById('propulsionChart').getContext('2d');
 const labels = Array.from({length: 18}, (_, i) => `T-${17 - i}m`);
-const thrustData = [418, 421, 420, 423, 425, 422, 424, 427, 426, 429, 428, 425, 426, 428, 430, 427, 425, 424.6];
-const fluxData = [392, 394, 393, 395, 396, 394, 395, 397, 396, 398, 397, 395, 396, 397, 398, 396, 395, 394.2];
+const thrustData = [412, 415, 418, 414, 420, 425, 422, 428, 431, 427, 424, 429, 433, 430, 426, 422, 425, 424.6];
+const fluxData = [380, 382, 385, 384, 388, 390, 392, 395, 394, 391, 389, 393, 396, 398, 395, 392, 393, 394.2];
 const chart = new Chart(ctx, {
     type: 'line',
     data: {
@@ -443,4 +470,4 @@ setInterval(() => {
 </body>
 </html>
 """
-components.html(dashboard_html, height=900, scrolling=False)
+components.html(dashboard_html, height=900, scrolling=True)
