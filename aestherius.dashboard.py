@@ -35,15 +35,14 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-dashboard_html = """
-<!DOCTYPE html>
+dashboard_html = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="https://tailwindcss.com"></script>
-<script src="https://jsdelivr.net"></script>
-<link href="https://googleapis.com" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
     :root {
         --bg-dark: #050811;
@@ -57,7 +56,7 @@ dashboard_html = """
     body {
         margin: 0;
         background-color: var(--bg-dark);
-        background-image: 
+        background-image:
             radial-gradient(circle at 15% 20%, rgba(0, 240, 255, 0.06) 0%, transparent 40%),
             radial-gradient(circle at 85% 80%, rgba(181, 55, 242, 0.07) 0%, transparent 40%),
             linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
@@ -71,7 +70,7 @@ dashboard_html = """
     }
     .font-orbitron { font-family: 'Orbitron', sans-serif; }
     .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
-    
+
     .glass-panel {
         background: var(--panel-bg);
         backdrop-filter: blur(12px);
@@ -99,11 +98,12 @@ dashboard_html = """
     }
     .cyan-glow { text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
     .purple-glow { text-shadow: 0 0 10px rgba(181, 55, 242, 0.5); }
-    
+
     @keyframes pulse-ring {
         0% { transform: scale(0.8); opacity: 0.9; }
         100% { transform: scale(2.4); opacity: 0; }
     }
+    .ping-dot { position: relative; }
     .ping-dot::after {
         content: '';
         position: absolute;
@@ -176,7 +176,7 @@ dashboard_html = """
 
     <!-- MAIN CONTENT -->
     <main class="flex-1 flex flex-col gap-3 min-w-0">
-        
+
         <!-- TOP BAR & KPI STRIP -->
         <header class="glass-panel px-5 py-3 flex items-center justify-between shrink-0">
             <div>
@@ -202,92 +202,132 @@ dashboard_html = """
                     <div class="text-[10px] font-mono-tech text-slate-500">ION THRUST</div>
                     <div id="kpiThrust" class="font-mono-tech text-base font-bold text-purple-400">424.6 kN</div>
                 </div>
-LIVE
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/40 text-emerald-300 text-xs font-mono-tech">
+                    <span class="ping-dot w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+                    LIVE
+                </div>
+            </div>
+        </header>
 
+        <!-- GRID BODY -->
+        <section class="flex-1 grid grid-cols-12 gap-3 min-h-0">
 
-🌐 ORBITAL TRAJECTORY VECTOR
-INC: 51.6°
+            <!-- ORBITAL GLOBE -->
+            <div class="glass-panel col-span-5 p-4 flex flex-col justify-between min-h-0">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-orbitron text-xs font-bold tracking-wider text-cyan-300">🌐 ORBITAL TRAJECTORY VECTOR</h2>
+                    <span class="text-[11px] font-mono-tech text-slate-400">INC: 51.6°</span>
+                </div>
+                <div class="flex-1 flex items-center justify-center min-h-0">
+                    <canvas id="globeCanvas"></canvas>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center font-mono-tech text-xs pt-2 border-t border-slate-800/80">
+                    <div><div class="text-[10px] text-slate-500">APOGEE</div><div class="text-cyan-300">548.2 km</div></div>
+                    <div><div class="text-[10px] text-slate-500">PERIGEE</div><div class="text-cyan-300">537.5 km</div></div>
+                    <div><div class="text-[10px] text-slate-500">PERIOD</div><div class="text-purple-300">95.4 min</div></div>
+                </div>
+            </div>
 
+            <!-- PROPULSION CHART -->
+            <div class="glass-panel col-span-7 p-4 flex flex-col min-h-0">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="font-orbitron text-xs font-bold tracking-wider text-purple-300">⚡ PROPULSION &amp; THERMAL TELEMETRY</h2>
+                    <div class="flex items-center gap-4 text-[11px] font-mono-tech">
+                        <span class="text-cyan-300">● Thrust (kN)</span>
+                        <span class="text-purple-300">● Core Flux (K)</span>
+                    </div>
+                </div>
+                <div class="flex-1 min-h-0">
+                    <canvas id="propulsionChart"></canvas>
+                </div>
+            </div>
 
+            <!-- MISSION PIPELINE -->
+            <div class="glass-panel col-span-5 p-4 flex flex-col justify-center gap-3">
+                <h2 class="font-orbitron text-xs font-bold tracking-wider text-white">🚀 MISSION PIPELINE</h2>
+                <div class="space-y-2.5 text-xs font-mono-tech">
+                    <div>
+                        <div class="flex justify-between mb-1"><span>Project Helios (Solar Sail)</span><span class="text-cyan-400">88%</span></div>
+                        <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-cyan-400" style="width:88%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1"><span>Valkyrie Heavy Lift</span><span class="text-purple-400">64%</span></div>
+                        <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-purple-400" style="width:64%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1"><span>Lunar Relay Constellation</span><span class="text-cyan-300">42%</span></div>
+                        <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-cyan-300" style="width:42%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1"><span>Cryo-Plasma Thruster</span><span class="text-pink-400">19%</span></div>
+                        <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-pink-400" style="width:19%"></div></div>
+                    </div>
+                </div>
+            </div>
 
+            <!-- RELAY NODES -->
+            <div class="glass-panel col-span-3 p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-orbitron text-xs font-bold tracking-wider text-cyan-300">📡 RELAY NODES</h2>
+                    <span class="text-[10px] font-mono-tech text-emerald-400">5/5 ONLINE</span>
+                </div>
+                <ul class="space-y-2 text-xs font-mono-tech">
+                    <li class="flex justify-between"><span class="text-slate-300">GOLDSTONE</span><span class="text-emerald-400">● LOCK</span></li>
+                    <li class="flex justify-between"><span class="text-slate-300">SVALBARD</span><span class="text-emerald-400">● LOCK</span></li>
+                    <li class="flex justify-between"><span class="text-slate-300">KOUROU</span><span class="text-emerald-400">● LOCK</span></li>
+                    <li class="flex justify-between"><span class="text-slate-300">KL-RELAY</span><span class="text-emerald-400">● LOCK</span></li>
+                    <li class="flex justify-between"><span class="text-slate-300">CANBERRA</span><span class="text-emerald-400">● LOCK</span></li>
+                </ul>
+            </div>
 
+            <!-- ALERTS -->
+            <div class="glass-panel col-span-4 p-4 flex flex-col justify-between overflow-y-auto">
+                <h2 class="font-orbitron text-xs font-bold tracking-wider text-amber-300 mb-2">⚠️ TELEMETRY ALERTS</h2>
+                <div class="space-y-2 text-xs font-mono-tech">
+                    <div class="p-2 rounded bg-rose-500/10 border border-rose-500/30">
+                        <div class="text-rose-300 font-bold">[CRIT-04] GYRO HARMONIC</div>
+                        <div class="text-slate-400 text-[11px]">Reaction Wheel #2 +1.4σ drift. Auto-dampening active.</div>
+                    </div>
+                    <div class="p-2 rounded bg-amber-500/10 border border-amber-500/30">
+                        <div class="text-amber-300 font-bold">[WARN-12] SOLAR FLUX KP-5</div>
+                        <div class="text-slate-400 text-[11px]">Geomagnetic wave window in 02h 14m.</div>
+                    </div>
+                    <div class="p-2 rounded bg-cyan-500/10 border border-cyan-500/30">
+                        <div class="text-cyan-300 font-bold">[SYNC-89] KA-BAND LOCK</div>
+                        <div class="text-slate-400 text-[11px]">Packet integrity verified via Kuala Lumpur Relay.</div>
+                    </div>
+                </div>
+            </div>
 
-APOGEE548.2 km
-PERIGEE537.5 km
-PERIOD95.4 min
-⚡ PROPULSION & THERMAL TELEMETRY
+        </section>
+    </main>
 
-● Thrust (kN)
-● Core Flux (K)
-
-
-
-
-
-🚀 MISSION PIPELINE
-
-
-Project Helios (Solar Sail)88%
-
-
-
-Valkyrie Heavy Lift64%
-
-
-
-Lunar Relay Constellation42%
-
-
-
-Cryo-Plasma Thruster19%
-
-
-📡 GLOBAL RELAY NODES
-5/5 ONLINE
-
-GOLDSTONE
-SVALBARD
-KOUROU
-KL-RELAY
-CANBERRA
-
-⚠️ TELEMETRY ALERTS
-
-
-[CRIT-04] GYRO HARMONIC
-Reaction Wheel #2 +1.4σ drift. Auto-dampening active.
-
-
-[WARN-12] SOLAR FLUX KP-5
-Geomagnetic wave window in 02h 14m.
-
-
-[SYNC-89] KA-BAND LOCK
-Packet integrity verified via Kuala Lumpur Relay.
-
-
-
+<script>
 // UTC Clock
-setInterval(() => {
-document.getElementById('utcClock').textContent = new Date().toISOString().substring(11, 19);
-}, 1000);
+function updateClock() {
+    document.getElementById('utcClock').textContent = new Date().toISOString().substring(11, 19);
+}
+updateClock();
+setInterval(updateClock, 1000);
+
 // Navigation & Controls
 function setModule(btn, name) {
-document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-btn.classList.add('active');
-document.getElementById('moduleTag').textContent = name;
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('moduleTag').textContent = name;
 }
 function switchSatellite() {
-const sel = document.getElementById('satSelect');
-document.getElementById('activeSatLabel').textContent = sel.options[sel.selectedIndex].text;
+    const sel = document.getElementById('satSelect');
+    document.getElementById('activeSatLabel').textContent = sel.options[sel.selectedIndex].text;
 }
 let intervalMs = 1200;
 function updateSpeed() {
-const val = document.getElementById('simSpeed').value;
-const labels = ['PAUSED', '1.0x', '2.5x'];
-document.getElementById('rateLabel').textContent = labels[val];
-intervalMs = val === '0' ? 0 : (val === '1' ? 1200 : 450);
+    const val = document.getElementById('simSpeed').value;
+    const labels = ['PAUSED', '1.0x', '2.5x'];
+    document.getElementById('rateLabel').textContent = labels[val];
+    intervalMs = val === '0' ? 0 : (val === '1' ? 1200 : 450);
 }
+
 // 3D Wireframe Globe Canvas
 const globeCanvas = document.getElementById('globeCanvas');
 const gCtx = globeCanvas.getContext('2d');
@@ -295,110 +335,112 @@ globeCanvas.width = 230;
 globeCanvas.height = 230;
 let rot = 0;
 function drawGlobe() {
-const w = globeCanvas.width, h = globeCanvas.height;
-const cx = w / 2, cy = h / 2, r = 82;
-gCtx.clearRect(0, 0, w, h);
-// Outer glow
-const grad = gCtx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 1.25);
-grad.addColorStop(0, 'rgba(0, 240, 255, 0.12)');
-grad.addColorStop(1, 'transparent');
-gCtx.fillStyle = grad;
-gCtx.beginPath(); gCtx.arc(cx, cy, r * 1.25, 0, Math.PI * 2); gCtx.fill();
-// Sphere outline
-gCtx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
-gCtx.lineWidth = 1.5;
-gCtx.beginPath(); gCtx.arc(cx, cy, r, 0, Math.PI * 2); gCtx.stroke();
-// Longitude rings
-for (let i = 0; i < 6; i++) {
-const angle = rot + (i * Math.PI) / 6;
-const rx = Math.abs(Math.cos(angle)) * r;
-gCtx.strokeStyle = 'rgba(0, 240, 255, 0.16)';
-gCtx.lineWidth = 1;
-gCtx.beginPath(); gCtx.ellipse(cx, cy, rx, r, 0, 0, Math.PI * 2); gCtx.stroke();
-}
-// Latitude rings
-[-0.5, 0, 0.5].forEach(lat => {
-const y = cy + lat * r;
-const rw = Math.sqrt(1 - lat * lat) * r;
-gCtx.beginPath(); gCtx.ellipse(cx, y, rw, rw * 0.25, 0, 0, Math.PI * 2); gCtx.stroke();
-});
-// Orbital Ring & Satellite Marker
-gCtx.save();
-gCtx.translate(cx, cy);
-gCtx.rotate(-0.42);
-gCtx.strokeStyle = '#b537f2';
-gCtx.lineWidth = 1.8;
-gCtx.beginPath(); gCtx.ellipse(0, 0, r * 1.25, r * 0.36, 0, 0, Math.PI * 2); gCtx.stroke();
-const satX = Math.cos(rot * 2) * (r * 1.25);
-const satY = Math.sin(rot * 2) * (r * 0.36);
-gCtx.fillStyle = '#00f0ff';
-gCtx.shadowColor = '#00f0ff';
-gCtx.shadowBlur = 10;
-gCtx.beginPath(); gCtx.arc(satX, satY, 4.5, 0, Math.PI * 2); gCtx.fill();
-gCtx.restore();
-if (intervalMs > 0) rot += 0.012;
-requestAnimationFrame(drawGlobe);
+    const w = globeCanvas.width, h = globeCanvas.height;
+    const cx = w / 2, cy = h / 2, r = 82;
+    gCtx.clearRect(0, 0, w, h);
+
+    const grad = gCtx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 1.25);
+    grad.addColorStop(0, 'rgba(0, 240, 255, 0.12)');
+    grad.addColorStop(1, 'transparent');
+    gCtx.fillStyle = grad;
+    gCtx.beginPath(); gCtx.arc(cx, cy, r * 1.25, 0, Math.PI * 2); gCtx.fill();
+
+    gCtx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+    gCtx.lineWidth = 1.5;
+    gCtx.beginPath(); gCtx.arc(cx, cy, r, 0, Math.PI * 2); gCtx.stroke();
+
+    for (let i = 0; i < 6; i++) {
+        const angle = rot + (i * Math.PI) / 6;
+        const rx = Math.abs(Math.cos(angle)) * r;
+        gCtx.strokeStyle = 'rgba(0, 240, 255, 0.16)';
+        gCtx.lineWidth = 1;
+        gCtx.beginPath(); gCtx.ellipse(cx, cy, rx, r, 0, 0, Math.PI * 2); gCtx.stroke();
+    }
+    [-0.5, 0, 0.5].forEach(lat => {
+        const y = cy + lat * r;
+        const rw = Math.sqrt(1 - lat * lat) * r;
+        gCtx.beginPath(); gCtx.ellipse(cx, y, rw, rw * 0.25, 0, 0, Math.PI * 2); gCtx.stroke();
+    });
+
+    gCtx.save();
+    gCtx.translate(cx, cy);
+    gCtx.rotate(-0.42);
+    gCtx.strokeStyle = '#b537f2';
+    gCtx.lineWidth = 1.8;
+    gCtx.beginPath(); gCtx.ellipse(0, 0, r * 1.25, r * 0.36, 0, 0, Math.PI * 2); gCtx.stroke();
+    const satX = Math.cos(rot * 2) * (r * 1.25);
+    const satY = Math.sin(rot * 2) * (r * 0.36);
+    gCtx.fillStyle = '#00f0ff';
+    gCtx.shadowColor = '#00f0ff';
+    gCtx.shadowBlur = 10;
+    gCtx.beginPath(); gCtx.arc(satX, satY, 4.5, 0, Math.PI * 2); gCtx.fill();
+    gCtx.restore();
+
+    if (intervalMs > 0) rot += 0.012;
+    requestAnimationFrame(drawGlobe);
 }
 drawGlobe();
+
 // Propulsion Chart.js
 const ctx = document.getElementById('propulsionChart').getContext('2d');
-const labels = Array.from({length: 18}, (_, i) => T-${17-i}m);
+const labels = Array.from({length: 18}, (_, i) => `T-${17 - i}m`);
 const thrustData = [418, 421, 420, 423, 425, 422, 424, 427, 426, 429, 428, 425, 426, 428, 430, 427, 425, 424.6];
-const fluxData =;
+const fluxData = [392, 394, 393, 395, 396, 394, 395, 397, 396, 398, 397, 395, 396, 397, 398, 396, 395, 394.2];
 const chart = new Chart(ctx, {
-type: 'line',
-data: {
-labels: labels,
-datasets: [
-{
-label: 'Thrust (kN)',
-data: thrustData,
-borderColor: '#00f0ff',
-backgroundColor: 'rgba(0, 240, 255, 0.12)',
-borderWidth: 2.5,
-tension: 0.4,
-fill: true,
-pointRadius: 2
-},
-{
-label: 'Core Flux (K)',
-data: fluxData,
-borderColor: '#b537f2',
-borderWidth: 2,
-borderDash:,
-tension: 0.4,
-pointRadius: 0
-}
-]
-},
-options: {
-responsive: true,
-maintainAspectRatio: false,
-plugins: { legend: { display: false } },
-scales: {
-x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 10 } } },
-y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 10 } }, min: 350, max: 450 }
-}
-}
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [
+            {
+                label: 'Thrust (kN)',
+                data: thrustData,
+                borderColor: '#00f0ff',
+                backgroundColor: 'rgba(0, 240, 255, 0.12)',
+                borderWidth: 2.5,
+                tension: 0.4,
+                fill: true,
+                pointRadius: 2
+            },
+            {
+                label: 'Core Flux (K)',
+                data: fluxData,
+                borderColor: '#b537f2',
+                borderWidth: 2,
+                borderDash: [5, 5],
+                tension: 0.4,
+                pointRadius: 0
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 10 } } },
+            y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 10 } }, min: 350, max: 450 }
+        }
+    }
 });
+
 // Live Telemetry Ticker
 setInterval(() => {
-if (intervalMs === 0) return;
-const newThrust = +(424 + (Math.random() - 0.48) * 6).toFixed(1);
-const newFlux = +(394 + (Math.random() - 0.48) * 8).toFixed(1);
-const newAlt = +(542.8 + (Math.random() - 0.5) * 0.3).toFixed(2);
-const newVel = +(7.592 + (Math.random() - 0.5) * 0.006).toFixed(3);
-document.getElementById('kpiThrust').textContent = ${newThrust} kN;
-document.getElementById('kpiAlt').textContent = ${newAlt} km;
-document.getElementById('kpiVel').textContent = ${newVel} km/s;
-chart.data.datasets[0].data.shift();
-chart.data.datasets[0].data.push(newThrust);
-chart.data.datasets[1].data.shift();
-chart.data.datasets[1].data.push(newFlux);
-chart.update('none');
+    if (intervalMs === 0) return;
+    const newThrust = +(424 + (Math.random() - 0.48) * 6).toFixed(1);
+    const newFlux = +(394 + (Math.random() - 0.48) * 8).toFixed(1);
+    const newAlt = +(542.8 + (Math.random() - 0.5) * 0.3).toFixed(2);
+    const newVel = +(7.592 + (Math.random() - 0.5) * 0.006).toFixed(3);
+    document.getElementById('kpiThrust').textContent = `${newThrust} kN`;
+    document.getElementById('kpiAlt').textContent = `${newAlt} km`;
+    document.getElementById('kpiVel').textContent = `${newVel} km/s`;
+    chart.data.datasets[0].data.shift();
+    chart.data.datasets[0].data.push(newThrust);
+    chart.data.datasets[1].data.shift();
+    chart.data.datasets[1].data.push(newFlux);
+    chart.update('none');
 }, 1400);
-
-
-
+</script>
+</body>
+</html>
 """
 components.html(dashboard_html, height=900, scrolling=False)
